@@ -92,9 +92,7 @@ export class AuthService {
                },
                error: (error) => {
                    this.loadingSignal.set(false);
-                   this.errorSignal.set(
-                       error.error?.error?.message || 'Login failed'
-                   );
+                   this.errorSignal.set(this.getErrorMessage(error, 'Login failed'));
                }
            }),
            map(response => {
@@ -117,9 +115,7 @@ export class AuthService {
            tap({
                error: (error) => {
                    this.loadingSignal.set(false);
-                   this.errorSignal.set(
-                       error.error?.error?.message || 'Registration failed'
-                   );
+                   this.errorSignal.set(this.getErrorMessage(error, 'Registration failed'));
                }
            }),
            map(response => {
@@ -196,6 +192,16 @@ export class AuthService {
 
 
    // === PRIVATE HELPERS ===
+
+   private getErrorMessage(error: any, fallback: string): string {
+       // Status 0 = the request never got a response (server down, CORS, wrong URL)
+       if (error?.status === 0) {
+           return `Cannot reach the server at ${this.apiUrl}. Make sure the backend is running and allows this origin (CORS).`;
+       }
+       const serverMessage = error?.error?.error?.message;
+       if (serverMessage) return serverMessage;
+       return error?.status ? `${fallback} (server responded with HTTP ${error.status})` : fallback;
+   }
 
 
    private handleLoginSuccess(authData: AuthResponse): void {
