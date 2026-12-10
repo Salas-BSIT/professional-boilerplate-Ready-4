@@ -35,6 +35,10 @@ export class VerificationService {
         const verificationTokenExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
         if (user) {
+            // Keep the newest details so the user can log in with the password they just typed
+            user.name = name.trim();
+            user.age = age;
+            user.password = await bcrypt.hash(password, 10);
             user.verificationToken = verificationToken;
             user.verificationTokenExpiry = verificationTokenExpiry;
             await userRepository.save(user);
